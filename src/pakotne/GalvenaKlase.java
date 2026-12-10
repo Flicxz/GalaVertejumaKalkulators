@@ -207,6 +207,8 @@ public class GalvenaKlase {
 					+ "5 - Izvadīt studentu vērtējumus\n"
 					+ "6 - Labot studentu vērtējumu\n"
 					+ "7 - Izvadīt skolēnu gala vērtējumus\n"
+					+ "8 - Saglabāt failā"
+					+ "9 - Nolasīt no faila"
 					+ "x - Apturēt programmu\n");
 					
 			System.out.print("Tava izvēle: ");
@@ -221,6 +223,8 @@ public class GalvenaKlase {
 			case '5': studentuVertejumi(); break;
 			case '6': labotStVertejumu(); break;
 			case '7': galaVertejumi(); break;
+			case '8': DarbsArFailiem.saglabat();
+			case '9': DarbsArFailiem.nolasit(semestraVertejums,);
 			case 'x' :System.out.println("Programma apturēta!"); break;
 			default: System.out.println("Darbība nepastāv!");
 				
