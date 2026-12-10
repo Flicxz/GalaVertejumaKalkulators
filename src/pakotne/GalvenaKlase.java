@@ -4,12 +4,18 @@ import java.text.DecimalFormat;
 import java.util.Scanner;
 
 public class GalvenaKlase {
-	public static void main(String[] args) {
-		int studSk, kritSk;
-		Scanner scan = new Scanner(System.in);
-		DecimalFormat df = new DecimalFormat("0.#");
-		
-		// Audzēkņu skaita ievade
+	public static String[] studenti = null;
+	public static String[] kriteriji = null;
+	public static int[] kriterijaSvars = null;
+	public static int[][] kriterijaVertejums = null;
+	public static double[] semestraVertejums = null;
+	public static int studSk, kritSk, maxSvars, sk = 0;
+	public static double atlSvars = 0;
+	public static Scanner scan = new Scanner(System.in);
+	public static DecimalFormat df = new DecimalFormat("0.#");
+	
+	// Audzēkņu skaita ievade un vārdu uzvārdu ievade
+	public static void audzekni() {
 		do {
 			System.out.println("Cik studentiem aprēķināsi gala vērtējumu?");
 			while(!scan.hasNextInt()) {
@@ -18,63 +24,62 @@ public class GalvenaKlase {
 			}
 			studSk = scan.nextInt();
 		}while(studSk<1);
-		String[] studenti = new String[studSk];
-		
-		// Vērtēšanas kritēriju skaita ievade
-		do {
+		scan.nextLine();
+		studenti = new String[studSk];
+			for(int i=0; i<studenti.length; i++) {
+				do {
+					System.out.println("Ievadi "+(i+1)+". studentu");
+					studenti[i] = scan.nextLine().trim();
+				} while(!studenti[i].matches("^[\\p{L} ]+$"));
+			}
+	}
+	// Vērtēšanas kritēriju skaita ievade un svaru definēšana
+	public static void kriteriji() {
+	do {
+		System.out.println("Kāds būs kritēriju skaits?");
+		while(!scan.hasNextInt()) {
 			System.out.println("Kāds būs kritēriju skaits?");
+			scan.next();
+		}
+		kritSk = scan.nextInt();
+	}while(kritSk<1);
+	kriteriji = new String[kritSk];
+	kriterijaSvars = new int[kritSk];
+	kriterijaVertejums = new int[studSk][kritSk];
+	semestraVertejums = new double[studSk];
+	
+	scan.nextLine();
+	maxSvars = 100;
+	sk = 1;
+	for(int i=0; i<kriteriji.length; i++) {
+		do {
+			System.out.println("Ievadi "+(i+1)+". kritēriju");
+			kriteriji[i] = scan.nextLine().trim();
+		} while(!kriteriji[i].matches("^[\\p{L} ]+$"));
+	}
+		for(int i=0; i<kriteriji.length; i++) {
+		do {
+			System.out.println("Ievadi "+(i+1)+". kritērija svaru (max: "+maxSvars+")");
 			while(!scan.hasNextInt()) {
-				System.out.println("Kāds būs kritēriju skaits?");
+				System.out.println("Ievadi "+(i+1)+". kritērija svaru");
 				scan.next();
 			}
-			kritSk = scan.nextInt();
-		}while(kritSk<1);
-		String[] kriteriji = new String[kritSk];
-		int[] kriterijaSvars = new int[kritSk];
-		int[][] kriterijaVertejums = new int[studSk][kritSk];
-		double[] semestraVertejums = new double[studSk];
-		
+			kriterijaSvars[i] = scan.nextInt();
+			/* Minimālā KATRA ATLIKUŠĀ kritērija svars ir 5
+			 * kopējai svaru vērtībai ir jābūt 100 (ne mazāk, ne vairāk)
+			*/
+			atlSvars = (maxSvars - kriterijaSvars[i]) / (double)(kriteriji.length - sk);
+		} while(kriterijaSvars[i]>maxSvars || kriterijaSvars[i]<5 || 
+			  (i != kriteriji.length-1 && kriterijaSvars[i] == maxSvars) ||
+			  (i == kriteriji.length-1 && (maxSvars - kriterijaSvars[i])  > 0) 
+			  || atlSvars < 5);
+		maxSvars -= kriterijaSvars[i];
+		sk++;
+		}
 		scan.nextLine();
-		
-		// Ievada audzēkņu vārdus, uzvārdus
-		for(int i=0; i<studenti.length; i++) {
-			do {
-				System.out.println("Ievadi "+(i+1)+". studentu");
-				studenti[i] = scan.nextLine().trim();
-			} while(!studenti[i].matches("^[\\p{L} ]+$"));
-		}
-		
-		// Definē kritērijus
-		int maxSvars = 100, sk = 1;
-		double atlSvars;
-		for(int i=0; i<kriteriji.length; i++) {
-			do {
-				System.out.println("Ievadi "+(i+1)+". kritēriju");
-				kriteriji[i] = scan.nextLine().trim();
-			} while(!kriteriji[i].matches("^[\\p{L} ]+$"));
-			
-			// Norāda katra kritērija svaru
-			do {
-				System.out.println("Ievadi "+(i+1)+". kritērija svaru (max: "+maxSvars+")");
-				while(!scan.hasNextInt()) {
-					System.out.println("Ievadi "+(i+1)+". kritērija svaru");
-					scan.next();
-				}
-				kriterijaSvars[i] = scan.nextInt();
-				/* Minimālā KATRA ATLIKUŠĀ kritērija svars ir 5
-				 * kopējai svaru vērtībai ir jābūt 100 (ne mazāk, ne vairāk)
-				*/
-				atlSvars = (maxSvars - kriterijaSvars[i]) / (double)(kriteriji.length - sk);
-			} while(kriterijaSvars[i]>maxSvars || kriterijaSvars[i]<5 || 
-				  (i != kriteriji.length-1 && kriterijaSvars[i] == maxSvars) ||
-				  (i == kriteriji.length-1 && (maxSvars - kriterijaSvars[i])  > 0) 
-				  || atlSvars < 5);
-			maxSvars -= kriterijaSvars[i];
-			sk++;
-			scan.nextLine();
-		}
-		
-		// Norāda vērtējumu kādu ieguvis katrs audzēknis par katru kritēriju
+	}
+	// Norāda vērtējumu kādu ieguvis katrs audzēknis par katru kritēriju
+	public static void studentuVertejumi() {
 		for(int i=0; i<kriterijaVertejums.length; i++) {
 			for(int j=0; j<kriterijaVertejums[i].length; j++) {
 				do {
@@ -87,8 +92,9 @@ public class GalvenaKlase {
 				}while(kriterijaVertejums[i][j]<0 || kriterijaVertejums[i][j]>10);
 			}
 		}
-		
-		// Gala vērtējuma aprēķināšana
+	}
+	// Gala vērtējumu aprēķināšana un izvadīšana
+	public static void galaVertejumi() {
 		double rezultats;
 		for(int i=0; i<studenti.length; i++) {
 			rezultats=0;
@@ -97,15 +103,41 @@ public class GalvenaKlase {
 			}
 			semestraVertejums[i] = rezultats;
 		}
-		
-		// Gala vērtējumu izvadīšana
-		for(int i=0; i<studenti.length; i++) {	
-			for(int j=0; j<kriteriji.length; j++) {
-				System.out.println("Studenta "+studenti[i]+" vērtējums par kritēriju "+kriteriji[j]+" ir "+kriterijaVertejums[i][j]+", kura svars ir "+kriterijaSvars[j]);
+				for(int i=0; i<studenti.length; i++) {	
+					for(int j=0; j<kriteriji.length; j++) {
+						System.out.println("Studenta "+studenti[i]+" vērtējums par kritēriju "+kriteriji[j]+" ir "+kriterijaVertejums[i][j]+", kura svars ir "+kriterijaSvars[j]);
+					}
+					System.out.println("Semestra vērtējums ir "+df.format(semestraVertejums[i])+" balles"
+							+ "\n++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++\n");
+				}
+	}
+	
+	
+	public static void main(String[] args) {
+		char izv;
+		do {
+			System.out.println("\nPieejamās darbības:\n" 
+					+ "1 - Ievadīt audzēkņu vārdus\n" 
+					+ "2 - Ievadīt kritērijus\n"
+					+ "3 - Izvadīt studentu vērtējumus\n" 
+					+ "4 - Aprēķināt skolēnu gala vērtējumus\n"
+					+ "x - Apturēt programmu\n");
+					
+			System.out.print("Tava izvēle: ");
+			izv = scan.next().charAt(0);
+			izv = Character.toLowerCase(izv);
+			
+			switch(izv) {
+			case '1': audzekni(); break;
+			case '2': kriteriji(); break;
+			case '3': studentuVertejumi(); break;
+			case '4' : galaVertejumi(); break;
+			case 'x' :System.out.println("Programma apturēta!"); break;
+			default: System.out.println("Darbība nepastāv!");
+				
 			}
-			System.out.println("Semestra vērtējums ir "+df.format(semestraVertejums[i])+" balles"
-					+ "\n++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++\n");
-		}
+		} while (izv != 'x');
+		
 		scan.close();
 	}
 }
