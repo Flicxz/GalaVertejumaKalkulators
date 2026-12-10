@@ -78,8 +78,56 @@ public class GalvenaKlase {
 		}
 		scan.nextLine();
 	}
+	public static void labotKritNosaukumu() {
+		if(kriteriji == null) {
+			System.out.println("Ievadi kritērijus!");
+			return;
+		}else
+		for(int i=0; i<kriteriji.length; i++) {
+			System.out.println((i+1) + ". "+ kriteriji[i]);
+		}
+		System.out.println("Kuru kritēriju vēlaties labot(skaitli)?");
+		while(!scan.hasNextInt()) {
+			System.out.println("Kuru kritēriju vēlaties labot(skaitli)?");
+			scan.next();
+		}
+		sk = scan.nextInt();
+		for(int i=0; i<kriteriji.length; i++) {
+			do {
+				System.out.println("Ievadi "+(sk)+". kritēriju");
+				kriteriji[sk-1] = scan.nextLine().trim();
+			} while(!kriteriji[sk-1].matches("^[\\p{L} ]+$"));
+		}
+	}
+	public static void labotKritSvaru() {
+		for(int i=0; i<kriteriji.length; i++) {
+			do {
+				System.out.println("Ievadi "+(i+1)+". kritērija svaru (max: "+maxSvars+")");
+				while(!scan.hasNextInt()) {
+					System.out.println("Ievadi "+(i+1)+". kritērija svaru");
+					scan.next();
+				}
+				kriterijaSvars[i] = scan.nextInt();
+				/* Minimālā KATRA ATLIKUŠĀ kritērija svars ir 5
+				 * kopējai svaru vērtībai ir jābūt 100 (ne mazāk, ne vairāk)
+				*/
+				atlSvars = (maxSvars - kriterijaSvars[i]) / (double)(kriteriji.length - sk);
+			} while(kriterijaSvars[i]>maxSvars || kriterijaSvars[i]<5 || 
+				  (i != kriteriji.length-1 && kriterijaSvars[i] == maxSvars) ||
+				  (i == kriteriji.length-1 && (maxSvars - kriterijaSvars[i])  > 0) 
+				  || atlSvars < 5);
+			maxSvars -= kriterijaSvars[i];
+			sk++;
+			}
+			scan.nextLine();
+		
+	}
 	// Norāda vērtējumu kādu ieguvis katrs audzēknis par katru kritēriju
 	public static void studentuVertejumi() {
+		if(studenti == null || kriteriji == null) {
+			System.out.println("Ievadi kritērijus/studentus!");
+			return;
+		}else
 		for(int i=0; i<kriterijaVertejums.length; i++) {
 			for(int j=0; j<kriterijaVertejums[i].length; j++) {
 				do {
@@ -93,8 +141,42 @@ public class GalvenaKlase {
 			}
 		}
 	}
+	public static void labotStVertejumu() {
+		if(kriterijaVertejums == null) {
+			System.out.println("Ievadi kritērijus/studentus!");
+			return;
+		}else
+			for(int i=0; i<studenti.length; i++) {
+				System.out.println(studenti[i]);
+			}
+		System.out.println("Kuru studentu vērtējumu vēlaties labot(skaitli)?");
+		while(!scan.hasNextInt()) {
+			System.out.println("Kuru studentu vērtējumu vēlaties labot(skaitli)?");
+			scan.next();
+		}
+		sk = scan.nextInt();
+			for(int i=0; i<kriterijaVertejums.length; i++) {
+				for(int j=0; j<kriterijaVertejums[i].length; j++) {
+					do {
+						System.out.println("Ievadi "+studenti[sk]+" vērtējumu par kritēriju "+kriteriji[j]);
+						while(!scan.hasNextInt()) {
+							System.out.println("Ievadi "+studenti[sk]+" vērtējumu par kritēriju "+kriteriji[j]);
+							scan.next();
+						}
+						kriterijaVertejums[i][j] = scan.nextInt();
+					}while(kriterijaVertejums[i][j]<0 || kriterijaVertejums[i][j]>10);
+				}
+			}	
+	}
 	// Gala vērtējumu aprēķināšana un izvadīšana
 	public static void galaVertejumi() {
+		if(studenti == null || kriteriji == null) {
+			System.out.println("Ievadi studentus/kritērijus!");
+			return;
+		}else if(kriterijaVertejums == null) {
+			System.out.println("Izvadi studenta vērtējumus!");
+			return;
+		}else {
 		double rezultats;
 		for(int i=0; i<studenti.length; i++) {
 			rezultats=0;
@@ -110,6 +192,7 @@ public class GalvenaKlase {
 					System.out.println("Semestra vērtējums ir "+df.format(semestraVertejums[i])+" balles"
 							+ "\n++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++\n");
 				}
+		}
 	}
 	
 	
@@ -119,8 +202,11 @@ public class GalvenaKlase {
 			System.out.println("\nPieejamās darbības:\n" 
 					+ "1 - Ievadīt audzēkņu vārdus\n" 
 					+ "2 - Ievadīt kritērijus\n"
-					+ "3 - Izvadīt studentu vērtējumus\n" 
-					+ "4 - Aprēķināt skolēnu gala vērtējumus\n"
+					+ "3 - Labot kritēriju nosaukumu\n"
+					+ "4 - Labot kritēriju svaru\n"
+					+ "5 - Izvadīt studentu vērtējumus\n"
+					+ "6 - Labot studentu vērtējumu\n"
+					+ "7 - Izvadīt skolēnu gala vērtējumus\n"
 					+ "x - Apturēt programmu\n");
 					
 			System.out.print("Tava izvēle: ");
@@ -130,8 +216,11 @@ public class GalvenaKlase {
 			switch(izv) {
 			case '1': audzekni(); break;
 			case '2': kriteriji(); break;
-			case '3': studentuVertejumi(); break;
-			case '4' : galaVertejumi(); break;
+			case '3': labotKritNosaukumu(); break;
+			case '4': labotKritSvaru(); break;
+			case '5': studentuVertejumi(); break;
+			case '6': labotStVertejumu(); break;
+			case '7': galaVertejumi(); break;
 			case 'x' :System.out.println("Programma apturēta!"); break;
 			default: System.out.println("Darbība nepastāv!");
 				
